@@ -426,6 +426,19 @@ class ValidateWebhookDefaultTimeoutTest(SimpleTestCase):
                     settings_utils.validate_webhook_default_timeout(timeout, 300)
 
 
+class ValidateAbsolutePathsTest(SimpleTestCase):
+
+    def test_absolute_paths(self):
+        settings_utils.validate_absolute_paths('DATA_SOURCE_LOCAL_PATHS', [])
+        settings_utils.validate_absolute_paths('DATA_SOURCE_LOCAL_PATHS', ['/opt/data', '/srv'])
+
+    def test_invalid_paths(self):
+        for path in ('relative/path', '', None, 1):
+            with self.subTest(path=path):
+                with self.assertRaisesMessage(ImproperlyConfigured, 'must contain only absolute paths'):
+                    settings_utils.validate_absolute_paths('DATA_SOURCE_LOCAL_PATHS', ['/opt/data', path])
+
+
 class ValidatePermissionsPolicyTest(SimpleTestCase):
     """validate_permissions_policy() is the startup check applied to PERMISSIONS_POLICY."""
 

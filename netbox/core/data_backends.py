@@ -48,9 +48,8 @@ class LocalBackend(DataBackend):
     @contextmanager
     def fetch(self):
         logger.debug("Data source type is local; skipping fetch")
-        local_path = urlparse(self.url).path  # Strip file:// scheme
 
-        yield local_path
+        yield self.get_local_path()
 
 
 @register_data_backend()
@@ -97,6 +96,15 @@ class GitBackend(DataBackend):
                     self.socks_proxy = proxy
 
         return config
+
+    def get_local_path(self):
+        from dulwich.client import BundleClient, LocalGitClient, get_transport_and_path
+
+        # Classify the URL as dulwich does when cloning, so that e.g. scp-style SSH URLs are treated as remote
+        client, path = get_transport_and_path(self.url, config=self.config)
+        if isinstance(client, (BundleClient, LocalGitClient)):
+            return path
+        return None
 
     @contextmanager
     def fetch(self):

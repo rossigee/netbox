@@ -50,6 +50,16 @@ class DataBackend:
     def url_scheme(self):
         return urlparse(self.url).scheme.lower()
 
+    def get_local_path(self):
+        """
+        Return the local filesystem path from which this backend reads, or None if its URL is remote. This path is
+        validated against DATA_SOURCE_LOCAL_PATHS. Backends which can read local paths should override this as needed.
+        A backend with `is_local` set must yield this path from `fetch()`, as its files are read in place.
+        """
+        if self.is_local:
+            return urlparse(self.url).path
+        return None
+
     @contextmanager
     def fetch(self):
         """

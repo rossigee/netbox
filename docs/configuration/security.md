@@ -129,6 +129,24 @@ For local data sources, which are read in place, symbolic links are detected sep
 
 ---
 
+## DATA_SOURCE_LOCAL_PATHS
+
+!!! info "This parameter was introduced in NetBox v4.8."
+
+Default: `None`
+
+A list of directories on the local filesystem from which [data sources](../models/core/datasource.md) may read. A local data source, or a git data source which clones a local repository, must use a path within one of these directories. When set to `None` (the default), any local path is permitted. Set this to an empty list to prohibit all local paths. (To disable local data sources entirely, omit `local` from [`ALLOWED_DATA_BACKENDS`](#allowed_data_backends).)
+
+```python
+DATA_SOURCE_LOCAL_PATHS = [
+    '/opt/netbox-data',
+]
+```
+
+Paths are compared after resolving any symbolic links. While this parameter is set, files within a local data source which resolve to a location outside these directories (e.g. via a symbolic link) are not synchronized. Data sources which already exist are also subject to this restriction when they are next synchronized. An existing data source whose path is not permitted cannot be modified until its path is changed to a permitted one.
+
+---
+
 ## DEFAULT_PERMISSIONS
 
 Default:
